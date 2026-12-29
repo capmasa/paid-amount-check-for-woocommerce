@@ -12,7 +12,7 @@ It runs inside your store. It does not change orders or settings, does not conta
 
 1. Download [the zip](https://github.com/capmasa/paid-amount-check-for-woocommerce/releases/latest/download/paid-amount-check-for-woocommerce.zip), then **Plugins → Add New → Upload Plugin**, and activate it. WooCommerce must be active.
 2. Open **WooCommerce → Paid Amount Check**, choose a period, and press **Check orders**.
-3. Read all three parts: different amounts, one-cent differences, and **orders that could not be compared**. A CSV is available.
+3. Read every part: different amounts, one-cent differences, possible double charges, and **orders that could not be compared**. A CSV is available.
 
 Delete the plugin when you are done. It leaves nothing behind.
 
@@ -25,6 +25,23 @@ Delete the plugin when you are done. It leaves nothing behind.
 
 WooPayments and every other gateway are counted as "cannot check". WooPayments does not reliably store what is needed.
 
+## Which orders to check first
+
+**PayPal Payments 4.0.4** (May 19, 2026). We ran the same 26 made-up orders through six versions and compared the amount each one prepares for PayPal with the order total. Nothing was sent to PayPal.
+
+| Order | 4.0.3 | 4.0.4 | 4.1.0, 4.1.3, 4.2.0, 4.2.3 |
+|---|---|---|---|
+| A negative fee, such as a discount for paying with PayPal | correct | too low by the fee | correct |
+| Total lowered by a plugin without a coupon or fee | correct | too high by that amount | correct |
+| Percentage coupon with tax-inclusive prices | correct | one cent too low | correct |
+| Positive fee, fixed coupon or lower item price only | correct | correct | correct |
+
+These are amounts built from the finished order. Buttons that start from the cart build the amount from the cart. There, the second and third rows were still wrong in 4.1.3 and correct in 4.2.0.
+
+**Stripe 10.6.0 through 10.8.3 with Adaptive Pricing enabled.** See [WooCommerce's advisory](https://developer.woocommerce.com/2026/07/14/advisory-stripe-for-woo-patch/). Patched versions are 10.6.2, 10.7.1 and 10.8.4.
+
+Updating fixes future orders. It does not show which past orders were affected.
+
 ## Orders it cannot judge
 
 These are counted with a reason, never reported as fine:
@@ -33,7 +50,7 @@ These are counted with a reason, never reported as fine:
 - the amount was recorded in another currency, such as your payout currency
 - Stripe orders with any refund (a refund changes the stored amount)
 - Stripe payments authorized but not captured
-- a Stripe amount exactly 2 to 5 times the total (stored twice, or charged twice)
+- a Stripe amount exactly 2 to 5 times the total (stored twice, or charged twice). These are also listed by order number as possible double charges
 - Stripe amounts in three-decimal currencies such as KWD
 - orders from another Stripe plugin, when they lack the official plugin's "captured" mark
 - orders deleted or moved to the trash while the report was running

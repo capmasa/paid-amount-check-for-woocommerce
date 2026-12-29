@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Paid Amount Check for WooCommerce
  * Description: Read-only report that lists past orders where the amount recorded by Stripe or PayPal differs from the WooCommerce order total.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Paid_Amount_Check {
 
-	const VERSION = '0.1.0';
+	const VERSION = '0.1.1';
 	const SLUG    = 'paid-amount-check';
 	const ACTION  = 'paid_amount_check_batch';
 	const BATCH   = 100;
@@ -299,7 +299,7 @@ final class Paid_Amount_Check {
 					'charged'  => $check['charged'],
 					'whole'    => $check['whole'],
 					'reason'   => $check['reason'],
-					'url'      => $order ? $order->get_edit_order_url() : '',
+					'url'      => $order ? esc_url_raw( $order->get_edit_order_url() ) : '',
 				);
 			}
 			$rows[] = $row;
@@ -329,6 +329,9 @@ final class Paid_Amount_Check {
 		if ( ! check_ajax_referer( self::ACTION, 'nonce', false ) || ! self::allowed() ) {
 			wp_send_json_error( 'You are not allowed to run this report, or the page has expired. Reload it and try again.', 403 );
 		}
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			wp_send_json_error( 'WooCommerce is not active. Activate it and reload this page.', 400 );
+		}
 		if ( isset( $_POST['ids'] ) ) {
 			$ids = array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['ids'] ) ) ) ) );
 			if ( count( $ids ) > self::BATCH ) {
@@ -350,7 +353,7 @@ final class Paid_Amount_Check {
 		?>
 		<div class="wrap" id="pac">
 			<h1>Paid Amount Check</h1>
-			<p>Compares each order total with the amount that Stripe for WooCommerce or PayPal Payments stored on the same order. It only reads: nothing is changed and nothing is sent anywhere.</p>
+			<p>Compares each order total with the amount that Stripe for WooCommerce or PayPal Payments stored on the same order. It only reads: no order is changed and nothing is sent outside your store.</p>
 			<form id="pac-form">
 				<label>Orders created from <input type="date" id="pac-from" required value="<?php echo esc_attr( $today->modify( '-1 year' )->format( 'Y-m-d' ) ); ?>"></label>
 				<label>to <input type="date" id="pac-to" required value="<?php echo esc_attr( $today->format( 'Y-m-d' ) ); ?>"></label>

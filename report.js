@@ -129,6 +129,19 @@
 			el( 'br', null, box );
 			orderTable( small, box );
 		}
+		const multiple = skipped.filter( ( r ) => r.reason === 'multiple' );
+		if ( multiple.length ) {
+			el( 'h2', 'Possible double charge (' + multiple.length + ')', out );
+			el( 'p', 'The amount recorded by Stripe is exactly 2 to 5 times the order total. Either the plugin stored it more than once, or the customer was charged more than once. Open each payment in your Stripe account to see which.', out );
+			table(
+				[ 'Order', 'Date', 'Status', 'Currency', 'Order total' ],
+				multiple.slice( 0, SHOWN ).map( ( r ) => [ { text: '#' + r.number, url: r.url }, r.date, r.status, r.currency, money( r.total, r.whole ) ] ),
+				out
+			);
+			if ( multiple.length > SHOWN ) {
+				el( 'p', 'Showing the first ' + SHOWN + ' of ' + multiple.length + '. The CSV has all of them.', out );
+			}
+		}
 		if ( skipped.length ) {
 			el( 'h2', 'Not compared (' + skipped.length + ')', out );
 			el( 'p', 'These orders were not checked. They may or may not have a difference. The CSV lists each one.', out );
