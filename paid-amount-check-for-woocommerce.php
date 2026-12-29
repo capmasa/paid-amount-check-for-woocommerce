@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Paid Amount Check for WooCommerce
  * Description: Read-only report that lists past orders where the amount recorded by Stripe or PayPal differs from the WooCommerce order total.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Paid_Amount_Check {
 
-	const VERSION = '0.1.1';
+	const VERSION = '0.1.2';
 	const SLUG    = 'paid-amount-check';
 	const ACTION  = 'paid_amount_check_batch';
 	const BATCH   = 100;
@@ -358,7 +358,7 @@ final class Paid_Amount_Check {
 				<label>Orders created from <input type="date" id="pac-from" required value="<?php echo esc_attr( $today->modify( '-1 year' )->format( 'Y-m-d' ) ); ?>"></label>
 				<label>to <input type="date" id="pac-to" required value="<?php echo esc_attr( $today->format( 'Y-m-d' ) ); ?>"></label>
 				<button class="button button-primary" id="pac-run">Check orders</button>
-				<button type="button" class="button" id="pac-csv" hidden>Download CSV</button>
+				<button type="button" class="button" id="pac-csv" disabled>Download CSV</button>
 			</form>
 			<noscript><p>This report needs JavaScript.</p></noscript>
 			<p id="pac-status" role="status"></p>

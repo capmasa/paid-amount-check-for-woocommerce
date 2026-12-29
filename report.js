@@ -159,7 +159,7 @@
 				out
 			);
 		}
-		$( 'pac-csv' ).hidden = ! rows.length;
+		$( 'pac-csv' ).disabled = ! rows.length;
 	}
 
 	function csvText( value ) {
@@ -210,7 +210,7 @@
 		event.preventDefault();
 		state = { from: $( 'pac-from' ).value, to: $( 'pac-to' ).value, rows: new Map(), orders: null, complete: false, problem: '' };
 		$( 'pac-run' ).disabled = true;
-		$( 'pac-csv' ).hidden = true;
+		$( 'pac-csv' ).disabled = true;
 		$( 'pac-out' ).textContent = '';
 		$( 'pac-status' ).textContent = 'Reading orders…';
 		try {

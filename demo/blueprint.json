@@ -1,72 +1,40 @@
 {
-  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "meta": {
-    "title": "Paid Amount Check for WooCommerce: demo with made-up orders",
-    "author": "capmasa",
-    "description": "Opens the report on a throwaway store with 32 made-up orders. Nothing is installed on your site.",
-    "categories": [
-      "woocommerce"
-    ]
-  },
-  "landingPage": "/wp-admin/admin.php?page=paid-amount-check",
-  "preferredVersions": {
-    "php": "8.3",
-    "wp": "latest"
-  },
-  "features": {
-    "networking": true
-  },
-  "steps": [
-    {
-      "step": "login",
-      "username": "admin",
-      "password": "password"
-    },
-    {
-      "step": "installPlugin",
-      "pluginData": {
-        "resource": "wordpress.org/plugins",
-        "slug": "woocommerce"
-      },
-      "options": {
-        "activate": true
-      }
-    },
-    {
-      "step": "mkdir",
-      "path": "/wordpress/wp-content/plugins/paid-amount-check-for-woocommerce"
-    },
-    {
-      "step": "writeFile",
-      "path": "/wordpress/wp-content/plugins/paid-amount-check-for-woocommerce/paid-amount-check-for-woocommerce.php",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/capmasa/paid-amount-check-for-woocommerce/main/paid-amount-check-for-woocommerce.php"
-      }
-    },
-    {
-      "step": "writeFile",
-      "path": "/wordpress/wp-content/plugins/paid-amount-check-for-woocommerce/report.js",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/capmasa/paid-amount-check-for-woocommerce/main/report.js"
-      }
-    },
-    {
-      "step": "activatePlugin",
-      "pluginPath": "paid-amount-check-for-woocommerce/paid-amount-check-for-woocommerce.php"
-    },
-    {
-      "step": "writeFile",
-      "path": "/tmp/seed.php",
-      "data": {
-        "resource": "url",
-        "url": "https://raw.githubusercontent.com/capmasa/paid-amount-check-for-woocommerce/main/demo/seed.php"
-      }
-    },
-    {
-      "step": "runPHP",
-      "code": "<?php require '/tmp/seed.php';"
-    }
-  ]
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Paid Amount Check for WooCommerce",
+		"author": "capmasa",
+		"description": "Find past orders where Stripe or PayPal charged a different amount from the order total. Press Check orders to run the report on 32 made-up orders."
+	},
+	"landingPage": "/wp-admin/admin.php?page=paid-amount-check",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"login": true,
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "woocommerce"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "url",
+				"url": "https://github.com/capmasa/paid-amount-check-for-woocommerce/releases/latest/download/paid-amount-check-for-woocommerce.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php\n// Demo only: made-up orders for the WordPress Playground preview. Not part of the plugin.\nrequire '/wordpress/wp-load.php';\nupdate_option( 'woocommerce_currency', 'USD' );\nupdate_option( 'woocommerce_onboarding_profile', array( 'skipped' => true ) );\nupdate_option( 'woocommerce_task_list_hidden', 'yes' );\nupdate_option( 'woocommerce_coming_soon', 'no' );\ndelete_transient( '_wc_activation_redirect' );\nadd_filter( 'pre_wp_mail', '__return_true' );\n\n$pac_order = function ( $days, $method, $total, $meta, $status = 'completed', $currency = 'USD' ) {\n\t$order = new WC_Order();\n\t$order->set_payment_method( $method );\n\t$order->set_currency( $currency );\n\t$order->set_total( $total );\n\t$order->set_date_created( time() - $days * DAY_IN_SECONDS );\n\t$order->set_date_paid( time() - $days * DAY_IN_SECONDS );\n\tforeach ( $meta as $key => $value ) {\n\t\t$order->update_meta_data( $key, $value );\n\t}\n\t$order->set_status( $status );\n\t$order->save();\n};\n$pac_stripe = function ( $charged, $currency = 'USD' ) {\n\t$fee = round( $charged * 0.029 + 0.3, 2 );\n\treturn array(\n\t\t'_stripe_fee'             => (string) $fee,\n\t\t'_stripe_net'             => (string) round( $charged - $fee, 2 ),\n\t\t'_stripe_currency'        => $currency,\n\t\t'_stripe_charge_captured' => 'yes',\n\t);\n};\n$pac_paypal = function ( $charged ) {\n\treturn array( '_ppcp_paypal_fees' => array( 'gross_amount' => array( 'currency_code' => 'USD', 'value' => number_format( $charged, 2, '.', '' ) ) ) );\n};\n\n// 24 orders where everything is fine.\nfor ( $i = 0; $i < 24; $i++ ) {\n\t$total = 20 + ( $i * 37 % 90 ) + 0.95;\n\t$pac_order( 170 - $i * 7, $i % 2 ? 'ppcp-gateway' : 'stripe', $total, $i % 2 ? $pac_paypal( $total ) : $pac_stripe( $total ) );\n}\n$pac_order( 160, 'stripe', 81.86, $pac_stripe( 66.91 ) );       // Shipping and its tax were not charged.\n$pac_order( 150, 'ppcp-gateway', 120.00, $pac_paypal( 113.00 ) ); // A 7.00 discount was taken off twice.\n$pac_order( 149, 'ppcp-gateway', 64.50, $pac_paypal( 57.50 ) );\n$pac_order( 140, 'ppcp-gateway', 159.00, $pac_paypal( 159.01 ) ); // One cent.\n$pac_order( 90, 'stripe', 45.00, $pac_stripe( 90.00 ) );          // Stored twice or charged twice.\n$pac_order( 60, 'stripe', 38.00, $pac_stripe( 35.10, 'EUR' ) );   // Paid out in another currency.\n$pac_order( 30, 'bacs', 75.00, array() );                         // Bank transfer.\n$pac_order( 12, 'stripe', 52.00, array() );                       // No amount stored.\n"
+		}
+	]
 }
