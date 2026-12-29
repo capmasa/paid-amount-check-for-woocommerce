@@ -8,6 +8,10 @@ It runs inside your store. It does not change orders or settings, does not conta
 
 ![The report on made-up orders](screenshot.png)
 
+## Try it without installing
+
+[Open the demo in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/capmasa/paid-amount-check-for-woocommerce/main/demo/blueprint.json). It runs in your browser with 32 made-up orders. Press **Check orders** to see the report. Loading takes about a minute, and nothing is installed on your site.
+
 ## Use it
 
 1. Download [the zip](https://github.com/capmasa/paid-amount-check-for-woocommerce/releases/latest/download/paid-amount-check-for-woocommerce.zip), then **Plugins → Add New → Upload Plugin**, and activate it. WooCommerce must be active.

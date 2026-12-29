@@ -1,0 +1,72 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Paid Amount Check for WooCommerce: demo with made-up orders",
+    "author": "capmasa",
+    "description": "Opens the report on a throwaway store with 32 made-up orders. Nothing is installed on your site.",
+    "categories": [
+      "woocommerce"
+    ]
+  },
+  "landingPage": "/wp-admin/admin.php?page=paid-amount-check",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "steps": [
+    {
+      "step": "login",
+      "username": "admin",
+      "password": "password"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "mkdir",
+      "path": "/wordpress/wp-content/plugins/paid-amount-check-for-woocommerce"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/plugins/paid-amount-check-for-woocommerce/paid-amount-check-for-woocommerce.php",
+      "data": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/capmasa/paid-amount-check-for-woocommerce/main/paid-amount-check-for-woocommerce.php"
+      }
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/plugins/paid-amount-check-for-woocommerce/report.js",
+      "data": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/capmasa/paid-amount-check-for-woocommerce/main/report.js"
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "paid-amount-check-for-woocommerce/paid-amount-check-for-woocommerce.php"
+    },
+    {
+      "step": "writeFile",
+      "path": "/tmp/seed.php",
+      "data": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/capmasa/paid-amount-check-for-woocommerce/main/demo/seed.php"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/tmp/seed.php';"
+    }
+  ]
+}
