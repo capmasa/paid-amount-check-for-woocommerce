@@ -65,6 +65,14 @@ The page needs the `manage_woocommerce` and `edit_others_shop_orders` permission
 
 Plugins are recognized by the payment method name and the fields stored on the order. Another plugin that uses exactly the same names and fields would be compared as if it were the official one.
 
+## When another plugin fits better
+
+To check recent Stripe orders against Stripe itself, look at [Payment Truth](https://wordpress.org/plugins/payment-truth-for-woocommerce/) or [Paidcheck](https://wordpress.org/plugins/paidcheck/). Both are free and read the payment from Stripe. They also look for orders that Stripe has collected but WooCommerce still shows as unpaid, which this report does not do.
+
+Paid Amount Check only compares values already stored in your store. That is why it can cover older orders and PayPal without connecting to anything, and also why it has the gaps listed above.
+
+This comes from their WordPress.org pages as of December 30, 2026. We have not tested them.
+
 ## When a listed order is not a wrong charge
 
 An order edited after payment, partly paid another way (gift card, deposit), or partly captured in the Stripe dashboard can also show a difference. A Stripe charge stored twice can hide the real difference or show the wrong one.
