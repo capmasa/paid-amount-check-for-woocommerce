@@ -31,6 +31,8 @@ WooPayments and every other gateway are counted as "cannot check". WooPayments d
 
 ## Which orders to check first
 
+To check a single order by hand first, see [how to find affected orders](https://capmasa.github.io/one-question-tools/paidamountdiffers?utm_source=github-pac).
+
 **PayPal Payments 4.0.4** (May 19, 2026). We ran the same 26 made-up orders through six versions and compared the amount each one prepares for PayPal with the order total. Nothing was sent to PayPal.
 
 | Order | 4.0.3 | 4.0.4 | 4.1.0, 4.1.3, 4.2.0, 4.2.3 |
